@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Destaque em tons terrosos. 500 é decorativo; 600+ passam em AA para texto sobre branco. */
+  --color-accent-50: #fcf3ef;
+  --color-accent-100: #f8e3da;
+  --color-accent-500: #d97757;
+  --color-accent-600: #b4532f;
+  --color-accent-700: #9e4527;
+  --color-accent-800: #8f3e22;
+
+  --color-canvas: #faf9f7;
+  --color-ink: #1f1d1a;
+  --color-muted: #5c5750;
+
+  --animate-enter: enter 220ms ease-out;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-accent-600);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(31 29 26 / 0.45);
+}
