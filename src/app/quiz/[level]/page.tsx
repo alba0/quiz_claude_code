@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { QuizScreen } from "@/components/QuizScreen";
-import { isLevel, LEVEL_META, LEVELS } from "@/lib/levels";
+import { isLevel, LEVEL_META, levelStaticParams } from "@/lib/levels";
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return LEVELS.map((level) => ({ level }));
-}
+export const generateStaticParams = levelStaticParams;
 
 export async function generateMetadata({ params }: PageProps<"/quiz/[level]">): Promise<Metadata> {
   const { level } = await params;

@@ -3,11 +3,15 @@ import { ID_PREFIX, LEVEL_META, LEVELS } from "./levels";
 
 export const LevelSchema = z.enum(LEVELS);
 
-const ALLOWED_DOC_HOSTS = ["docs.anthropic.com", "code.claude.com", "docs.claude.com"];
+/** Hosts da documentação oficial aceitos em `sourceUrl` (PRD §9.2). */
+const ALLOWED_DOC_HOSTS = ["docs.anthropic.com", "code.claude.com"];
+
+/** O prefixo é conferido por nível no `superRefine`; aqui só o formato. */
+const ID_PATTERN = new RegExp(`^(${Object.values(ID_PREFIX).join("|")})-\\d{3}$`);
 
 export const QuestionSchema = z
   .object({
-    id: z.string().regex(/^(beg|int|adv)-\d{3}$/, "id deve ser beg-/int-/adv- + 3 dígitos"),
+    id: z.string().regex(ID_PATTERN, "id deve ser beg-/int-/adv- + 3 dígitos"),
     level: LevelSchema,
     topic: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "topic deve ser um slug"),
     statement: z.string().min(20).max(200),

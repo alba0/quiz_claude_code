@@ -75,3 +75,13 @@ export function nextLevel(level: Level): Level | null {
   const i = LEVELS.indexOf(level);
   return LEVELS[i + 1] ?? null;
 }
+
+/** Posição do nível na trilha, começando em 1. */
+export function levelNumber(level: Level): number {
+  return LEVELS.indexOf(level) + 1;
+}
+
+/** Params das rotas `/quiz/[level]/…` (export estático). */
+export function levelStaticParams(): { level: Level }[] {
+  return LEVELS.map((level) => ({ level }));
+}

@@ -1,8 +1,7 @@
+import { formatDateTime } from "@/lib/format";
 import { LEVEL_META } from "@/lib/levels";
 import type { SavedResult } from "@/lib/schema";
 import { card } from "./ui";
-
-const dateFmt = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short" });
 
 export function SavedResultsList({ results }: { results: readonly SavedResult[] }) {
   return (
@@ -18,7 +17,7 @@ export function SavedResultsList({ results }: { results: readonly SavedResult[] 
             <span className="font-semibold text-ink">
               {r.score}/{r.total}
             </span>
-            <time dateTime={r.date}>{dateFmt.format(new Date(r.date))}</time>
+            <time dateTime={r.date}>{formatDateTime(r.date)}</time>
           </span>
         </li>
       ))}

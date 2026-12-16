@@ -25,6 +25,7 @@ npm test                     # testes unitários e de componentes
 npm run validate:questions   # valida o banco de perguntas
 npm run build                # gera o site estático em out/
 npm run test:e2e             # Playwright (rode o build antes)
+npm run lighthouse           # Lighthouse CI (rode o build antes)
 ```
 
 Na primeira vez, instale o navegador dos testes E2E com `npx playwright install chromium`.
@@ -42,5 +43,9 @@ Os temas válidos de cada nível estão em [`src/lib/levels.ts`](src/lib/levels.
 
 ## Deploy
 
-O `npm run build` gera um site estático em `out/`, que pode ser publicado em qualquer host estático, como Vercel ou Netlify. Defina `NEXT_PUBLIC_SITE_URL` com a URL pública para que a imagem Open Graph use o endereço certo.
+O `npm run build` gera um site estático em `out/`, que pode ser publicado em qualquer host estático. O alvo previsto no PRD é a Vercel, com preview por PR e produção na branch `main`:
+
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new). O preset Next.js é detectado automaticamente e publica o `out/`.
+2. Em **Settings → Environment Variables**, defina `NEXT_PUBLIC_SITE_URL` com a URL pública, para que a imagem Open Graph use o endereço certo.
+3. A integração com o GitHub cria um preview para cada PR e publica em produção a cada push na `main`.
 # quiz_claude_code

@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useMemo, useReducer, type ReactNode } from "react";
 import { QUESTION_BANK } from "@/lib/bank";
 import type { Level } from "@/lib/levels";
-import { computeScore, drawQuestions } from "@/lib/quiz";
+import { computeScore, drawQuestions, type GameOutcome } from "@/lib/quiz";
 import type { Question } from "@/lib/schema";
 import { loadData, recordFinishedGame } from "@/lib/storage";
 
@@ -41,6 +41,11 @@ export function initialQuizState(level: Level): QuizState {
   };
 }
 
+/** A partida está em andamento e todas as perguntas foram respondidas. */
+export function canFinish(state: QuizState): boolean {
+  return state.status === "in_progress" && state.answers.every((a) => a !== null);
+}
+
 export function quizReducer(state: QuizState, action: QuizAction): QuizState {
   switch (action.type) {
     case "START":
@@ -62,8 +67,7 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
       if (state.currentIndex >= state.questions.length - 1) return state;
       return { ...state, currentIndex: state.currentIndex + 1, phase: "answering" };
     case "FINISH": {
-      const allAnswered = state.answers.every((a) => a !== null);
-      if (state.status !== "in_progress" || !allAnswered) return state;
+      if (!canFinish(state)) return state;
       return { ...state, status: "finished", isNewRecord: action.isNewRecord };
     }
     case "MARK_SAVED":
@@ -77,6 +81,8 @@ export function quizReducer(state: QuizState, action: QuizAction): QuizState {
 interface QuizContextValue {
   state: QuizState;
   score: number;
+  /** Nível, nota e total da partida atual. */
+  outcome: GameOutcome;
   answer: (value: boolean) => void;
   next: () => void;
   /** Sorteia e inicia uma nova partida do nível. */
@@ -92,6 +98,10 @@ const QuizContext = createContext<QuizContextValue | null>(null);
 export function QuizProvider({ level, children }: { level: Level; children: ReactNode }) {
   const [state, dispatch] = useReducer(quizReducer, level, initialQuizState);
   const score = computeScore(state.questions, state.answers);
+  const outcome = useMemo<GameOutcome>(
+    () => ({ level, score, total: state.questions.length }),
+    [level, score, state.questions.length],
+  );
 
   const startNewGame = useCallback(() => {
     const lastIds = loadData().lastQuestionIds[level] ?? [];
@@ -99,19 +109,20 @@ export function QuizProvider({ level, children }: { level: Level; children: Reac
   }, [level]);
 
   const finish = useCallback(() => {
-    if (state.status !== "in_progress" || state.answers.some((a) => a === null)) return;
+    if (!canFinish(state)) return;
     const { isNewRecord } = recordFinishedGame(
       level,
       score,
       state.questions.map((q) => q.id),
     );
     dispatch({ type: "FINISH", isNewRecord });
-  }, [level, score, state.status, state.answers, state.questions]);
+  }, [level, score, state]);
 
   const value = useMemo<QuizContextValue>(
     () => ({
       state,
       score,
+      outcome,
       answer: (value) => dispatch({ type: "ANSWER", value }),
       next: () => dispatch({ type: "NEXT" }),
       startNewGame,
@@ -119,7 +130,7 @@ export function QuizProvider({ level, children }: { level: Level; children: Reac
       markSaved: (id) => dispatch({ type: "MARK_SAVED", id }),
       reset: () => dispatch({ type: "RESET" }),
     }),
-    [state, score, startNewGame, finish],
+    [state, score, outcome, startNewGame, finish],
   );
 
   return <QuizContext.Provider value={value}>{children}</QuizContext.Provider>;

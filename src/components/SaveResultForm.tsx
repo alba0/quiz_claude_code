@@ -1,22 +1,24 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import type { Level } from "@/lib/levels";
+import type { GameOutcome } from "@/lib/quiz";
 import { NicknameSchema } from "@/lib/schema";
-import { loadData, saveResult } from "@/lib/storage";
-import { CheckIcon } from "./icons";
+import { saveResult } from "@/lib/storage";
+import { useStoredData } from "@/lib/useStoredData";
+import { AlertIcon, CheckIcon } from "./icons";
 import { buttonPrimary } from "./ui";
 
 interface SaveResultFormProps {
-  level: Level;
-  score: number;
+  outcome: GameOutcome;
   savedResultId: string | null;
   onSaved: (id: string) => void;
 }
 
-export function SaveResultForm({ level, score, savedResultId, onSaved }: SaveResultFormProps) {
-  // Só é renderizado no cliente (após uma partida), então pode ler o localStorage aqui.
-  const [nickname, setNickname] = useState(() => loadData().lastNickname ?? "");
+export function SaveResultForm({ outcome, savedResultId, onSaved }: SaveResultFormProps) {
+  const stored = useStoredData();
+  // `null` = a pessoa ainda não digitou: mostra o último nickname salvo.
+  const [typed, setTyped] = useState<string | null>(null);
+  const nickname = typed ?? stored?.lastNickname ?? "";
   const [error, setError] = useState<string | null>(null);
   const inputId = useId();
   const errorId = useId();
@@ -31,8 +33,8 @@ export function SaveResultForm({ level, score, savedResultId, onSaved }: SaveRes
       return;
     }
     setError(null);
-    setNickname(parsed.data);
-    onSaved(saveResult(parsed.data, level, score).id);
+    setTyped(parsed.data);
+    onSaved(saveResult(parsed.data, outcome).id);
   };
 
   return (
@@ -53,7 +55,7 @@ export function SaveResultForm({ level, score, savedResultId, onSaved }: SaveRes
           autoComplete="nickname"
           value={nickname}
           onChange={(e) => {
-            setNickname(e.target.value);
+            setTyped(e.target.value);
             if (error) setError(null);
           }}
           disabled={saved}
@@ -67,7 +69,8 @@ export function SaveResultForm({ level, score, savedResultId, onSaved }: SaveRes
         </button>
       </div>
       {error && (
-        <p id={errorId} className="text-sm font-medium text-red-800">
+        <p id={errorId} className="flex items-center gap-1.5 text-sm font-medium text-red-800">
+          <AlertIcon className="size-4 shrink-0" />
           {error}
         </p>
       )}

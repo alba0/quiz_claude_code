@@ -1,4 +1,5 @@
 import { HomeClient } from "@/components/HomeClient";
+import { QUESTIONS_PER_GAME } from "@/lib/quiz";
 
 export default function HomePage() {
   return (
@@ -11,7 +12,8 @@ export default function HomePage() {
           Quanto você sabe de Claude Code?
         </h1>
         <p className="mt-3 text-lg text-muted text-balance">
-          10 perguntas de Verdadeiro ou Falso. Aprenda com as explicações no final.
+          {QUESTIONS_PER_GAME} perguntas de Verdadeiro ou Falso. Aprenda com as explicações no
+          final.
         </p>
       </header>
       <HomeClient />

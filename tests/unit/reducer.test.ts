@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialQuizState, quizReducer, type QuizState } from "@/context/QuizProvider";
+import { canFinish, initialQuizState, quizReducer, type QuizState } from "@/context/QuizProvider";
 import { makeQuestion } from "./fixtures";
 
 const qs = [makeQuestion("beginner", 1, true), makeQuestion("beginner", 2, false)];
@@ -50,5 +50,17 @@ describe("quizReducer", () => {
     s = quizReducer(s, { type: "MARK_SAVED", id: "a" });
     s = quizReducer(s, { type: "MARK_SAVED", id: "b" });
     expect(s.savedResultId).toBe("a");
+  });
+
+  it("canFinish exige partida em andamento com todas as respostas", () => {
+    expect(canFinish(initialQuizState("beginner"))).toBe(false);
+    let s = started();
+    expect(canFinish(s)).toBe(false);
+    s = quizReducer(s, { type: "ANSWER", value: true });
+    s = quizReducer(s, { type: "NEXT" });
+    s = quizReducer(s, { type: "ANSWER", value: true });
+    expect(canFinish(s)).toBe(true);
+    s = quizReducer(s, { type: "FINISH", isNewRecord: false });
+    expect(canFinish(s)).toBe(false);
   });
 });

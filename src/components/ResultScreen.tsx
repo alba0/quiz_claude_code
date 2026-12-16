@@ -11,43 +11,29 @@ import { buttonPrimary, buttonSecondary, card } from "./ui";
 
 export function ResultScreen() {
   const router = useRouter();
-  const { state, score, startNewGame, markSaved } = useQuiz();
+  const { state, outcome, markSaved } = useQuiz();
 
-  // Sem partida finalizada em memória (acesso direto ou recarregamento): volta para a Home.
-  // Só `idle` redireciona: "Jogar novamente" muda o status para `in_progress` antes de navegar.
+  // Sem partida finalizada em memória (acesso direto, recarregamento ou voltar no
+  // navegador para uma partida em andamento): volta para a Home (PRD §11.3).
   useEffect(() => {
-    if (state.status === "idle") router.replace("/");
+    if (state.status !== "finished") router.replace("/");
   }, [state.status, router]);
 
   if (state.status !== "finished") return null;
 
-  const playAgain = () => {
-    startNewGame();
-    router.push(`/quiz/${state.level}/`);
-  };
-
   return (
     <main className="flex flex-col gap-6">
-      <ScoreSummary
-        level={state.level}
-        score={score}
-        total={state.questions.length}
-        isNewRecord={state.isNewRecord}
-      />
+      <ScoreSummary outcome={outcome} isNewRecord={state.isNewRecord} />
 
       <section className={card} aria-label="Salvar resultado">
-        <SaveResultForm
-          level={state.level}
-          score={score}
-          savedResultId={state.savedResultId}
-          onSaved={markSaved}
-        />
+        <SaveResultForm outcome={outcome} savedResultId={state.savedResultId} onSaved={markSaved} />
       </section>
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <button type="button" className={buttonPrimary} onClick={playAgain}>
+        {/* A tela de partida sorteia uma nova ao montar, já que esta está finalizada. */}
+        <Link href={`/quiz/${state.level}/`} className={buttonPrimary}>
           Jogar novamente (mesmo nível)
-        </button>
+        </Link>
         <Link href="/" className={buttonSecondary}>
           Escolher outro nível
         </Link>

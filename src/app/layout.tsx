@@ -1,12 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { DocLink } from "@/components/DocLink";
+import { QUESTIONS_PER_GAME } from "@/lib/quiz";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 const title = "Quiz Claude Code — Verdadeiro ou Falso";
-const description =
-  "10 perguntas de Verdadeiro ou Falso sobre o Claude Code, do iniciante ao avançado. Aprenda com as explicações e links para a documentação oficial.";
+const description = `${QUESTIONS_PER_GAME} perguntas de Verdadeiro ou Falso sobre o Claude Code, do iniciante ao avançado. Aprenda com as explicações e links para a documentação oficial.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -36,12 +37,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-black/10 px-4 py-6 text-center text-sm text-muted">
           <p>Projeto não oficial, criado pela comunidade. Não é afiliado à Anthropic.</p>
           <p className="mt-1">
-            <a
-              href="https://code.claude.com/docs"
-              className="font-medium text-accent-700 underline underline-offset-2 hover:text-accent-800"
-            >
+            <DocLink href="https://code.claude.com/docs">
               Documentação oficial do Claude Code
-            </a>
+            </DocLink>
           </p>
         </footer>
       </body>

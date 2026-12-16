@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQuiz } from "@/context/QuizProvider";
 import { LEVEL_META } from "@/lib/levels";
 import { AnswerButtons } from "./AnswerButtons";
@@ -16,6 +16,11 @@ function isTypingTarget(target: EventTarget | null): boolean {
     target instanceof HTMLElement &&
     (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
   );
+}
+
+/** Elementos que já fazem algo com Enter. O `<summary>` não entra: Espaço o abre. */
+function isActivatable(target: EventTarget | null): boolean {
+  return target instanceof HTMLElement && ["BUTTON", "A"].includes(target.tagName);
 }
 
 export function QuizScreen() {
@@ -51,11 +56,28 @@ export function QuizScreen() {
     prevIndex.current = state.currentIndex;
   }, [state.phase, state.currentIndex]);
 
-  // Atalhos: V/← = Verdadeiro, F/→ = Falso (RF-14).
+  const onNext = useCallback(() => {
+    if (isLast) {
+      finish();
+      router.push(`/quiz/${state.level}/resultado/`);
+    } else {
+      next();
+    }
+  }, [isLast, finish, next, router, state.level]);
+
+  // Atalhos (RF-14): V/← = Verdadeiro, F/→ = Falso; Enter avança depois de responder.
   useEffect(() => {
-    if (state.status !== "in_progress" || state.phase !== "answering" || confirmExit) return;
+    if (state.status !== "in_progress" || confirmExit) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.altKey || e.ctrlKey || e.metaKey || isTypingTarget(e.target)) return;
+      if (state.phase === "feedback") {
+        // Botões e links tratam o próprio Enter (ex.: "Saiba mais na documentação").
+        if (e.key === "Enter" && !isActivatable(e.target)) {
+          e.preventDefault();
+          onNext();
+        }
+        return;
+      }
       const k = e.key.toLowerCase();
       if (k === "v" || k === "arrowleft") {
         e.preventDefault();
@@ -67,16 +89,17 @@ export function QuizScreen() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [state.status, state.phase, confirmExit, answer]);
+  }, [state.status, state.phase, confirmExit, answer, onNext]);
 
-  const onNext = () => {
-    if (isLast) {
-      finish();
-      router.push(`/quiz/${state.level}/resultado/`);
-    } else {
-      next();
-    }
-  };
+  // Fechar ou recarregar a aba no meio da partida pede confirmação do navegador (RF-13).
+  useEffect(() => {
+    if (state.status !== "in_progress") return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [state.status]);
 
   const onExit = () => {
     setConfirmExit(false);

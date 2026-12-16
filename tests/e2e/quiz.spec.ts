@@ -70,9 +70,20 @@ test.describe("partida", () => {
   test("jogar novamente inicia nova partida do mesmo nível", async ({ page }) => {
     await startLevel(page, "Iniciante");
     await playGame(page);
-    await page.getByRole("button", { name: "Jogar novamente (mesmo nível)" }).click();
+    await page.getByRole("link", { name: "Jogar novamente (mesmo nível)" }).click();
     await expect(page).toHaveURL(/\/quiz\/beginner\/$/);
     await expect(page.getByText(/^Pergunta 1 de \d+$/)).toBeVisible();
+  });
+
+  test("voltar do navegador para o resultado de uma partida já reiniciada vai para a Home", async ({
+    page,
+  }) => {
+    await startLevel(page, "Iniciante");
+    await playGame(page);
+    await page.getByRole("link", { name: "Jogar novamente (mesmo nível)" }).click();
+    await expect(page.getByText(/^Pergunta 1 de \d+$/)).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
   });
 
   test("teclado: V/F respondem e Enter avança", async ({ page }) => {

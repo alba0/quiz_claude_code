@@ -1,5 +1,5 @@
 import type { Level } from "./levels";
-import { QUESTIONS_PER_GAME } from "./quiz";
+import type { GameOutcome } from "./quiz";
 import { StoredDataSchema, type LevelStats, type SavedResult, type StoredData } from "./schema";
 
 export const STORAGE_KEY = "cc-quiz:v1";
@@ -19,16 +19,29 @@ function getStorage(): Storage | null {
   }
 }
 
-/** Lê os dados salvos. Nunca lança: dados ausentes, corrompidos ou inválidos viram o padrão. */
-export function loadData(): StoredData {
+/** Lê o texto bruto salvo. Nunca lança. */
+function readRaw(): string | null {
   try {
-    const raw = getStorage()?.getItem(STORAGE_KEY);
-    if (!raw) return emptyData();
+    return getStorage()?.getItem(STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Converte o texto salvo em dados. Ausente, corrompido ou inválido vira o padrão. */
+function parseData(raw: string | null): StoredData {
+  if (!raw) return emptyData();
+  try {
     const parsed = StoredDataSchema.safeParse(JSON.parse(raw));
     return parsed.success ? parsed.data : emptyData();
   } catch {
     return emptyData();
   }
+}
+
+/** Lê os dados salvos. Nunca lança: dados ausentes, corrompidos ou inválidos viram o padrão. */
+export function loadData(): StoredData {
+  return parseData(readRaw());
 }
 
 /** Grava os dados. Retorna false se o armazenamento não estiver disponível. */
@@ -72,26 +85,32 @@ let snapshot: StoredData = emptyData();
 
 /** Snapshot estável (mesma referência enquanto o conteúdo salvo não muda). */
 export function getSnapshot(): StoredData {
-  let raw: string | null = null;
-  try {
-    raw = getStorage()?.getItem(STORAGE_KEY) ?? null;
-  } catch {
-    raw = null;
-  }
+  const raw = readRaw();
   if (raw !== snapshotRaw) {
     snapshotRaw = raw;
-    snapshot = loadData();
+    snapshot = parseData(raw);
   }
   return snapshot;
 }
+
+// --- Consultas ----------------------------------------------------------------------
 
 export function getLevelStats(data: StoredData, level: Level): LevelStats | null {
   return data.levels[level] ?? null;
 }
 
+/** Há algo que "Limpar histórico" apagaria (recordes ou resultados salvos)? */
+export function hasHistory(data: StoredData): boolean {
+  return data.results.length > 0 || Object.keys(data.levels).length > 0;
+}
+
+// --- Escritas -----------------------------------------------------------------------
+
 /**
  * Registra uma partida finalizada: conta a partida, atualiza o recorde somente se a
  * nota for estritamente maior e guarda os IDs sorteados (para evitar repeti-los).
+ * Na primeira partida do nível, a nota vira o recorde, mas só é anunciada como
+ * "novo recorde" se for maior que zero.
  */
 export function recordFinishedGame(
   level: Level,
@@ -101,10 +120,11 @@ export function recordFinishedGame(
 ): { isNewRecord: boolean } {
   const data = loadData();
   const prev = data.levels[level];
-  const isNewRecord = prev === undefined || score > prev.bestScore;
+  const isNewRecord = score > (prev?.bestScore ?? 0);
+  const replaceBest = prev === undefined || isNewRecord;
   data.levels[level] = {
-    bestScore: isNewRecord ? score : prev.bestScore,
-    bestScoreDate: isNewRecord ? now.toISOString() : prev.bestScoreDate,
+    bestScore: replaceBest ? score : prev.bestScore,
+    bestScoreDate: replaceBest ? now.toISOString() : prev.bestScoreDate,
     plays: (prev?.plays ?? 0) + 1,
   };
   data.lastQuestionIds[level] = [...questionIds];
@@ -125,17 +145,16 @@ function newId(): string {
  */
 export function saveResult(
   nickname: string,
-  level: Level,
-  score: number,
+  outcome: GameOutcome,
   now: Date = new Date(),
 ): SavedResult {
   const data = loadData();
   const result: SavedResult = {
     id: newId(),
     nickname,
-    level,
-    score,
-    total: QUESTIONS_PER_GAME,
+    level: outcome.level,
+    score: outcome.score,
+    total: outcome.total,
     date: now.toISOString(),
   };
   data.results = [result, ...data.results].slice(0, MAX_SAVED_RESULTS);
@@ -144,8 +163,11 @@ export function saveResult(
   return result;
 }
 
-/** Apaga recordes e resultados salvos (mantém o último nickname). */
+/**
+ * Apaga recordes e resultados salvos (RF-12). Mantém o último nickname e os IDs da
+ * última partida, para que a regra de evitar repetição continue valendo.
+ */
 export function clearHistory(): void {
   const data = loadData();
-  writeData({ ...emptyData(), lastNickname: data.lastNickname });
+  writeData({ ...data, levels: {}, results: [] });
 }

@@ -20,10 +20,11 @@ npx vitest run tests/unit/quiz.test.ts      # um arquivo
 npx vitest run -t "nome do teste"           # um teste pelo nome
 npm run validate:questions   # valida src/data/questions.json
 npm run test:e2e             # Playwright sobre o out/ (exige build antes)
+npm run lighthouse           # Lighthouse CI sobre o out/ (mobile, ≥ 90 nas 4 categorias)
 npx playwright test tests/e2e/quiz.spec.ts --project=desktop
 ```
 
-O CI (`.github/workflows/ci.yml`) roda lint → typecheck → test → build → test:e2e.
+O CI (`.github/workflows/ci.yml`) roda lint → typecheck → test → build → test:e2e → lighthouse.
 
 ## Arquitetura
 
@@ -34,9 +35,10 @@ O CI (`.github/workflows/ci.yml`) roda lint → typecheck → test → build →
   - `quiz.ts`: o sorteio com Fisher–Yates e RNG injetável (4 a 6 verdadeiras, evitando os IDs da partida anterior), a nota e as mensagens por faixa.
   - `storage.ts`: o único ponto de acesso ao `localStorage`, na chave `cc-quiz:v1`. Nunca lança erro: dados corrompidos ou ausentes viram o padrão. Também expõe `subscribe`/`getSnapshot` para o `useSyncExternalStore`.
 - **Leitura do localStorage na UI:** use `useStoredData()` (`src/lib/useStoredData.ts`). Ele devolve `null` no servidor e durante a hidratação, o que evita mismatch sem chamar `setState` em efeitos (a regra de lint do React proíbe isso).
-- **Estado da partida:** `useReducer` em `src/context/QuizProvider.tsx`. O provider fica em `src/app/quiz/[level]/layout.tsx`, de propósito, para que a partida continue em memória ao navegar de `/quiz/[level]/` para `/quiz/[level]/resultado/`. Recarregar a página perde a partida (comportamento previsto no PRD). `ResultScreen` só redireciona para `/` quando o status é `idle`.
+- **Estado da partida:** `useReducer` em `src/context/QuizProvider.tsx`. O provider fica em `src/app/quiz/[level]/layout.tsx`, de propósito, para que a partida continue em memória ao navegar de `/quiz/[level]/` para `/quiz/[level]/resultado/`. Recarregar a página perde a partida (comportamento previsto no PRD). `ResultScreen` redireciona para `/` sempre que o status não é `finished` (inclusive ao voltar no navegador para uma partida já reiniciada).
 - **Fim da partida:** `finish()` grava recorde e partidas jogadas no handler do clique em "Ver resultado", e não num `useEffect`, para não contar a partida duas vezes no StrictMode. O recorde só é atualizado se a nota for estritamente maior.
-- `QuizScreen` inicia a partida uma única vez ao montar, a menos que já exista uma em andamento: "Jogar novamente" sorteia antes de navegar.
+- `QuizScreen` inicia a partida uma única vez ao montar, a menos que já exista uma em andamento. "Jogar novamente" é só um link: como a partida anterior está `finished`, a tela de partida sorteia uma nova ao montar.
+- Durante a partida, `QuizScreen` registra `beforeunload` (fechar ou recarregar a aba pede confirmação) e trata `Enter` globalmente na fase de feedback. Links externos abrem em nova aba (`DocLink`) para não descartar a partida.
 - `trailingSlash: true`: links internos terminam com `/` (ex.: `/quiz/beginner/`).
 
 ## Convenções

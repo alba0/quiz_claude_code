@@ -33,18 +33,31 @@ describe("ReviewList", () => {
 describe("SaveResultForm", () => {
   it("valida o nickname inline", async () => {
     const onSaved = vi.fn();
-    render(<SaveResultForm level="beginner" score={7} savedResultId={null} onSaved={onSaved} />);
+    render(
+      <SaveResultForm
+        outcome={{ level: "beginner", score: 7, total: 10 }}
+        savedResultId={null}
+        onSaved={onSaved}
+      />,
+    );
     await userEvent.type(screen.getByLabelText("Seu nickname"), " a ");
     await userEvent.click(screen.getByRole("button", { name: "Salvar resultado" }));
     expect(screen.getByText("O nickname deve ter entre 2 e 20 caracteres")).toBeInTheDocument();
     expect(screen.getByLabelText("Seu nickname")).toHaveAttribute("aria-invalid", "true");
     expect(onSaved).not.toHaveBeenCalled();
+    // Erro em vermelho sempre com ícone e texto.
+    const message = screen.getByText("O nickname deve ter entre 2 e 20 caracteres");
+    expect(message.querySelector("svg")).not.toBeNull();
   });
 
   it("salva, guarda o nickname e desabilita depois de salvo", async () => {
     const onSaved = vi.fn();
     const { rerender } = render(
-      <SaveResultForm level="advanced" score={9} savedResultId={null} onSaved={onSaved} />,
+      <SaveResultForm
+        outcome={{ level: "advanced", score: 9, total: 10 }}
+        savedResultId={null}
+        onSaved={onSaved}
+      />,
     );
     await userEvent.type(screen.getByLabelText("Seu nickname"), "  Zé_dev  ");
     await userEvent.click(screen.getByRole("button", { name: "Salvar resultado" }));
@@ -55,8 +68,7 @@ describe("SaveResultForm", () => {
 
     rerender(
       <SaveResultForm
-        level="advanced"
-        score={9}
+        outcome={{ level: "advanced", score: 9, total: 10 }}
         savedResultId={onSaved.mock.calls[0]![0]}
         onSaved={onSaved}
       />,
@@ -67,14 +79,26 @@ describe("SaveResultForm", () => {
   });
 
   it("pré-preenche com o último nickname", () => {
-    saveResult("Ana", "beginner", 3);
-    render(<SaveResultForm level="beginner" score={7} savedResultId={null} onSaved={vi.fn()} />);
+    saveResult("Ana", { level: "beginner", score: 3, total: 10 });
+    render(
+      <SaveResultForm
+        outcome={{ level: "beginner", score: 7, total: 10 }}
+        savedResultId={null}
+        onSaved={vi.fn()}
+      />,
+    );
     expect(screen.getByLabelText("Seu nickname")).toHaveValue("Ana");
   });
 
   it("renderiza o nickname como texto (sem HTML)", async () => {
     const onSaved = vi.fn();
-    render(<SaveResultForm level="beginner" score={7} savedResultId={null} onSaved={onSaved} />);
+    render(
+      <SaveResultForm
+        outcome={{ level: "beginner", score: 7, total: 10 }}
+        savedResultId={null}
+        onSaved={onSaved}
+      />,
+    );
     await userEvent.type(screen.getByLabelText("Seu nickname"), "<b>oi</b>");
     await userEvent.click(screen.getByRole("button", { name: "Salvar resultado" }));
     expect(screen.getByText("Use apenas letras, números, espaço, _ e -")).toBeInTheDocument();

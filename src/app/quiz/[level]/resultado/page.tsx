@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { ResultScreen } from "@/components/ResultScreen";
-import { LEVELS } from "@/lib/levels";
+import { levelStaticParams } from "@/lib/levels";
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return LEVELS.map((level) => ({ level }));
-}
+export const generateStaticParams = levelStaticParams;
 
 export const metadata: Metadata = {
   title: "Resultado",

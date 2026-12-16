@@ -7,6 +7,13 @@ export const MAX_TRUE = 6;
 
 export type Rng = () => number;
 
+/** Resultado de uma partida finalizada. */
+export interface GameOutcome {
+  level: Level;
+  score: number;
+  total: number;
+}
+
 /** Fisher–Yates; devolve uma cópia embaralhada. */
 export function shuffle<T>(items: readonly T[], rng: Rng = Math.random): T[] {
   const a = [...items];
@@ -38,10 +45,9 @@ export function drawQuestions(
   level: Level,
   lastIds: readonly string[] = [],
   rng: Rng = Math.random,
-  count: number = QUESTIONS_PER_GAME,
 ): Question[] {
   const ofLevel = bank.filter((q) => q.level === level);
-  const n = Math.min(count, ofLevel.length);
+  const n = Math.min(QUESTIONS_PER_GAME, ofLevel.length);
   const last = new Set(lastIds);
   const trues = freshFirst(
     ofLevel.filter((q) => q.answer),
@@ -55,9 +61,9 @@ export function drawQuestions(
   );
 
   // Faixa de "verdadeiras" possível dado o tamanho de cada pool.
-  const lo = Math.max(n - falses.length, 0);
-  const hi = Math.min(trues.length, n);
-  const clamp = (x: number) => Math.min(Math.max(x, lo), hi);
+  const minPossibleTrue = Math.max(n - falses.length, 0);
+  const maxPossibleTrue = Math.min(trues.length, n);
+  const clamp = (x: number) => Math.min(Math.max(x, minPossibleTrue), maxPossibleTrue);
   const nTrue = randomInt(clamp(MIN_TRUE), clamp(MAX_TRUE), rng);
 
   return shuffle([...trues.slice(0, nTrue), ...falses.slice(0, n - nTrue)], rng);
@@ -70,10 +76,15 @@ export function computeScore(
   return questions.reduce((acc, q, i) => acc + (answers[i] === q.answer ? 1 : 0), 0);
 }
 
+/** Faixas de mensagem em proporção de acertos (8/10 e 5/10 numa partida padrão). */
+const EXCELLENT_RATIO = 0.8;
+const GOOD_RATIO = 0.5;
+
 export function getScoreMessage(score: number, total: number = QUESTIONS_PER_GAME): string {
+  const ratio = score / total;
   if (score >= total) return "Perfeito! Que tal tentar o próximo nível?";
-  if (score >= 8) return "Excelente! Você conhece bem o Claude Code.";
-  if (score >= 5) return "Mandou bem! Revise os erros para fechar as lacunas.";
+  if (ratio >= EXCELLENT_RATIO) return "Excelente! Você conhece bem o Claude Code.";
+  if (ratio >= GOOD_RATIO) return "Mandou bem! Revise os erros para fechar as lacunas.";
   return "Bom começo! Confira as explicações abaixo e tente de novo.";
 }
 

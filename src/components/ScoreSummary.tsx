@@ -1,17 +1,16 @@
 import Link from "next/link";
-import { LEVEL_META, nextLevel, type Level } from "@/lib/levels";
-import { formatScore, getScoreMessage } from "@/lib/quiz";
+import { LEVEL_META, nextLevel } from "@/lib/levels";
+import { formatScore, getScoreMessage, type GameOutcome } from "@/lib/quiz";
 import { TrophyIcon } from "./icons";
 import { buttonPrimary, card } from "./ui";
 
 interface ScoreSummaryProps {
-  level: Level;
-  score: number;
-  total: number;
+  outcome: GameOutcome;
   isNewRecord: boolean;
 }
 
-export function ScoreSummary({ level, score, total, isNewRecord }: ScoreSummaryProps) {
+export function ScoreSummary({ outcome, isNewRecord }: ScoreSummaryProps) {
+  const { level, score, total } = outcome;
   const upNext = score === total ? nextLevel(level) : null;
   return (
     <section className={`${card} text-center`} aria-labelledby="score-heading">

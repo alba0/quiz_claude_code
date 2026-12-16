@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { LEVEL_META, LEVELS } from "@/lib/levels";
-import { clearHistory, HOME_RESULTS_LIMIT } from "@/lib/storage";
+import { clearHistory, getLevelStats, hasHistory, HOME_RESULTS_LIMIT } from "@/lib/storage";
 import { useStoredData } from "@/lib/useStoredData";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { LevelCard } from "./LevelCard";
@@ -13,7 +13,7 @@ export function HomeClient() {
   const data = useStoredData();
   const [confirmClear, setConfirmClear] = useState(false);
   const results = data?.results.slice(0, HOME_RESULTS_LIMIT) ?? [];
-  const hasHistory = !!data && (data.results.length > 0 || Object.keys(data.levels).length > 0);
+  const showClear = data !== null && hasHistory(data);
 
   return (
     <>
@@ -22,12 +22,11 @@ export function HomeClient() {
           Escolha um nível
         </h2>
         <ul className="flex flex-col gap-4">
-          {LEVELS.map((level, i) => (
+          {LEVELS.map((level) => (
             <LevelCard
               key={level}
               meta={LEVEL_META[level]}
-              index={i}
-              stats={data ? (data.levels[level] ?? null) : undefined}
+              stats={data ? getLevelStats(data, level) : undefined}
             />
           ))}
         </ul>
@@ -42,7 +41,7 @@ export function HomeClient() {
         </section>
       )}
 
-      {hasHistory && (
+      {showClear && (
         <div className="mt-6 flex justify-center">
           <button
             type="button"

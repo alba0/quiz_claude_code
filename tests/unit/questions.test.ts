@@ -12,6 +12,11 @@ const FULL_BANK = true;
 const PER_LEVEL = 30;
 const MIN_PER_TOPIC = 3;
 
+/** Conta frases: divide após . ! ? seguidos de espaço e de uma letra maiúscula. */
+function countSentences(text: string): number {
+  return text.split(/(?<=[.!?])\s+(?=[\p{Lu}])/u).filter(Boolean).length;
+}
+
 describe("banco de perguntas", () => {
   it("todas as perguntas passam no schema", () => {
     const errors = (bank as unknown[]).flatMap((q, i) => {
@@ -33,6 +38,16 @@ describe("banco de perguntas", () => {
   it("afirmações não se repetem", () => {
     const s = bank.map((q) => q.statement.trim().toLowerCase());
     expect(s.filter((x, i) => s.indexOf(x) !== i)).toEqual([]);
+  });
+
+  it("explicações têm de 2 a 4 frases (PRD §9.2)", () => {
+    const bad = bank
+      .filter((q) => {
+        const n = countSentences(q.explanation);
+        return n < 2 || n > 4;
+      })
+      .map((q) => q.id);
+    expect(bad).toEqual([]);
   });
 
   it("todo nível tem perguntas", () => {

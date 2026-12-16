@@ -62,4 +62,34 @@ describe("QuizScreen", () => {
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Sair" }));
     expect(push).toHaveBeenCalledWith("/");
   });
+
+  it('Enter avança mesmo com o foco em "Ver explicação" (RF-14)', async () => {
+    renderQuiz();
+    await screen.findByText(/^Pergunta 1 de \d+$/);
+    // Responde "Verdadeiro" até acertar uma, para que apareça o <details> da explicação.
+    let index = 1;
+    for (;;) {
+      await userEvent.keyboard("v");
+      if (screen.queryByText("Ver explicação")) break;
+      await userEvent.keyboard("{Enter}");
+      index++;
+      await screen.findByText(new RegExp(`^Pergunta ${index} de \\d+$`));
+    }
+    const isLast = screen.queryByRole("button", { name: "Ver resultado" }) !== null;
+    screen.getByText("Ver explicação").focus();
+    await userEvent.keyboard("{Enter}");
+    if (isLast) {
+      expect(push).toHaveBeenCalledWith("/quiz/beginner/resultado/");
+    } else {
+      expect(screen.getByText(new RegExp(`^Pergunta ${index + 1} de \\d+$`))).toBeInTheDocument();
+    }
+  });
+
+  it("pede confirmação do navegador ao fechar a aba durante a partida (RF-13)", async () => {
+    renderQuiz();
+    await screen.findByText(/^Pergunta 1 de \d+$/);
+    const event = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

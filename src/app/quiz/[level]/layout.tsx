@@ -1,12 +1,10 @@
 import { notFound } from "next/navigation";
 import { QuizProvider } from "@/context/QuizProvider";
-import { isLevel, LEVELS } from "@/lib/levels";
+import { isLevel, levelStaticParams } from "@/lib/levels";
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
-  return LEVELS.map((level) => ({ level }));
-}
+export const generateStaticParams = levelStaticParams;
 
 /**
  * O provider fica no layout para que a partida continue em memória ao navegar
