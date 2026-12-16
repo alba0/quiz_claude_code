@@ -118,8 +118,8 @@ export function QuizScreen() {
   return (
     <main className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold">
-          Nível {meta.name}
+        <h1 className="text-base font-bold text-accent-700">
+          {meta.name}
           <span className="sr-only">: Quiz Claude Code</span>
         </h1>
         <button type="button" className={buttonGhost} onClick={() => setConfirmExit(true)}>
@@ -138,9 +138,9 @@ export function QuizScreen() {
       <AnswerButtons onAnswer={answer} selected={userAnswer} trueButtonRef={trueRef} />
 
       {state.phase === "answering" && (
-        <p className="hidden text-center text-sm text-muted sm:block">
-          Atalhos: <kbd className="font-mono">V</kbd> ou <kbd className="font-mono">←</kbd> para
-          Verdadeiro, <kbd className="font-mono">F</kbd> ou <kbd className="font-mono">→</kbd> para
+        <p className="hidden text-sm text-muted sm:block">
+          No teclado: <kbd className="glyph-key">V</kbd> ou <kbd className="glyph-key">←</kbd> para
+          Verdadeiro, <kbd className="glyph-key">F</kbd> ou <kbd className="glyph-key">→</kbd> para
           Falso.
         </p>
       )}

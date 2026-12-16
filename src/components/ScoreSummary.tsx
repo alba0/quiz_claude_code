@@ -2,31 +2,58 @@ import Link from "next/link";
 import { LEVEL_META, nextLevel } from "@/lib/levels";
 import { formatScore, getScoreMessage, type GameOutcome } from "@/lib/quiz";
 import { TrophyIcon } from "./icons";
-import { buttonPrimary, card } from "./ui";
+import { buttonPrimary, card, feedbackFor } from "./ui";
 
 interface ScoreSummaryProps {
   outcome: GameOutcome;
+  /** Acerto (true) ou erro (false) de cada pergunta, na ordem da partida. */
+  marks: readonly boolean[];
   isNewRecord: boolean;
 }
 
-export function ScoreSummary({ outcome, isNewRecord }: ScoreSummaryProps) {
+export function reviewItemId(index: number): string {
+  return `pergunta-${index + 1}`;
+}
+
+export function ScoreSummary({ outcome, marks, isNewRecord }: ScoreSummaryProps) {
   const { level, score, total } = outcome;
   const upNext = score === total ? nextLevel(level) : null;
   return (
-    <section className={`${card} text-center`} aria-labelledby="score-heading">
-      <h1
-        id="score-heading"
-        className="text-sm font-semibold uppercase tracking-wide text-accent-700"
-      >
-        Resultado · Nível {LEVEL_META[level].name}
+    <section className={card} aria-labelledby="score-heading">
+      <h1 id="score-heading" className="text-base font-bold text-accent-700">
+        Resultado do nível {LEVEL_META[level].name}
       </h1>
-      <p className="mt-2 text-5xl font-bold tracking-tight">
+      <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">
         <span className="sr-only">Sua nota: </span>
         {formatScore(score, total)}
       </p>
-      <p className="mt-3 text-lg text-ink">{getScoreMessage(score, total)}</p>
+
+      {/* A nota em sequência: cada marca leva à pergunta correspondente na revisão. */}
+      <ol
+        aria-label="Resposta de cada pergunta"
+        className="mt-4 grid max-w-[24rem] grid-cols-10 gap-1 sm:gap-1.5"
+      >
+        {marks.map((correct, i) => {
+          const { Icon, reviewLabel, badge } = feedbackFor(correct);
+          return (
+            <li key={i}>
+              <a
+                href={`#${reviewItemId(i)}`}
+                className={`flex aspect-square items-center justify-center rounded-md text-white ${badge}`}
+              >
+                <Icon className="size-4" />
+                <span className="sr-only">
+                  Pergunta {i + 1}: {reviewLabel.toLowerCase()}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+
+      <p className="mt-4 text-lg text-ink">{getScoreMessage(score, total)}</p>
       {isNewRecord && (
-        <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-accent-100 px-4 py-1.5 font-semibold text-accent-800">
+        <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-accent-100 px-4 py-1.5 font-semibold text-accent-800">
           <TrophyIcon />
           Novo recorde neste nível!
         </p>

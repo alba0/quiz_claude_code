@@ -46,3 +46,20 @@ body {
 dialog::backdrop {
   background: rgb(31 29 26 / 0.45);
 }
+
+/* Letra de atalho (V / F) usada como elemento tipográfico do quiz. */
+.glyph-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.6em;
+  padding: 0 0.3em;
+  border: 2px solid var(--color-accent-600);
+  border-radius: 0.4em;
+  font-family: inherit;
+  font-size: 0.85em;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--color-accent-700);
+  background: white;
+}

@@ -1,7 +1,10 @@
 import { CheckIcon, XIcon } from "./icons";
 
 /** Classes compartilhadas de botões e cards. */
-export const card = "rounded-2xl border border-black/5 bg-white p-5 shadow-sm sm:p-6";
+/** Superfície sem padding, para listas com divisórias (cada item define o seu). */
+export const cardShell = "rounded-2xl border border-black/5 bg-white shadow-sm";
+
+export const card = `${cardShell} p-5 sm:p-6`;
 
 const buttonBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-60";

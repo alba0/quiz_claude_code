@@ -12,14 +12,9 @@ export function DocLink({
   children?: ReactNode;
 }) {
   return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className={`${textLink} inline-flex items-center gap-1`}
-    >
+    <a href={href} target="_blank" rel="noopener noreferrer" className={textLink}>
       {children}
-      <ExternalIcon />
+      <ExternalIcon className="ml-1 inline-block size-4 align-[-2px]" />
       <span className="sr-only">(abre em nova aba)</span>
     </a>
   );

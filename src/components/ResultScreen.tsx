@@ -23,7 +23,11 @@ export function ResultScreen() {
 
   return (
     <main className="flex flex-col gap-6">
-      <ScoreSummary outcome={outcome} isNewRecord={state.isNewRecord} />
+      <ScoreSummary
+        outcome={outcome}
+        marks={state.questions.map((q, i) => state.answers[i] === q.answer)}
+        isNewRecord={state.isNewRecord}
+      />
 
       <section className={card} aria-label="Salvar resultado">
         <SaveResultForm outcome={outcome} savedResultId={state.savedResultId} onSaved={markSaved} />

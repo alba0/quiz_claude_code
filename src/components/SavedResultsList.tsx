@@ -1,11 +1,11 @@
 import { formatDateTime } from "@/lib/format";
 import { LEVEL_META } from "@/lib/levels";
 import type { SavedResult } from "@/lib/schema";
-import { card } from "./ui";
+import { cardShell } from "./ui";
 
 export function SavedResultsList({ results }: { results: readonly SavedResult[] }) {
   return (
-    <ol className={`${card} divide-y divide-black/5 p-0 sm:p-0`}>
+    <ol className={`${cardShell} divide-y divide-black/5`}>
       {results.map((r) => (
         <li
           key={r.id}

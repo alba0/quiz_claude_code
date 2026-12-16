@@ -7,7 +7,7 @@ import { useStoredData } from "@/lib/useStoredData";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { LevelCard } from "./LevelCard";
 import { SavedResultsList } from "./SavedResultsList";
-import { buttonGhost } from "./ui";
+import { buttonGhost, cardShell } from "./ui";
 
 export function HomeClient() {
   const data = useStoredData();
@@ -21,7 +21,10 @@ export function HomeClient() {
         <h2 id="levels-heading" className="sr-only">
           Escolha um nível
         </h2>
-        <ul className="flex flex-col gap-4">
+        {/* Os níveis são uma trilha: a linha vertical liga os números das etapas. */}
+        <ol
+          className={`${cardShell} relative divide-y divide-black/5 overflow-hidden before:absolute before:top-10 before:bottom-10 before:left-[calc(1.25rem+1.125rem-1px)] before:w-0.5 before:bg-accent-100 sm:before:left-[calc(1.5rem+1.125rem-1px)]`}
+        >
           {LEVELS.map((level) => (
             <LevelCard
               key={level}
@@ -29,12 +32,12 @@ export function HomeClient() {
               stats={data ? getLevelStats(data, level) : undefined}
             />
           ))}
-        </ul>
+        </ol>
       </section>
 
       {results.length > 0 && (
         <section aria-labelledby="saved-heading" className="mt-10">
-          <h2 id="saved-heading" className="mb-3 text-xl font-semibold">
+          <h2 id="saved-heading" className="mb-3 text-xl font-bold">
             Resultados salvos
           </h2>
           <SavedResultsList results={results} />
@@ -42,7 +45,7 @@ export function HomeClient() {
       )}
 
       {showClear && (
-        <div className="mt-6 flex justify-center">
+        <div className="mt-4">
           <button
             type="button"
             className={`${buttonGhost} text-sm`}

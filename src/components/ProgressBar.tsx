@@ -1,7 +1,8 @@
+/** Um segmento por pergunta: o progresso também mostra quantas faltam. */
 export function ProgressBar({ current, total }: { current: number; total: number }) {
   return (
     <div>
-      <p className="text-sm font-medium text-muted">
+      <p className="text-sm font-medium text-muted tabular-nums">
         Pergunta {current} de {total}
       </p>
       <div
@@ -11,12 +12,20 @@ export function ProgressBar({ current, total }: { current: number; total: number
         aria-valuemax={total}
         aria-valuenow={current}
         aria-valuetext={`Pergunta ${current} de ${total}`}
-        className="mt-2 h-2 overflow-hidden rounded-full bg-black/10"
+        className="mt-2 flex gap-1"
       >
-        <div
-          className="h-full rounded-full bg-accent-500 motion-safe:transition-[width] motion-safe:duration-300"
-          style={{ width: `${(current / total) * 100}%` }}
-        />
+        {Array.from({ length: total }, (_, i) => (
+          <span
+            key={i}
+            className={`h-1.5 flex-1 rounded-full ${
+              i < current - 1
+                ? "bg-accent-600"
+                : i === current - 1
+                  ? "bg-accent-500"
+                  : "bg-black/10"
+            }`}
+          />
+        ))}
       </div>
     </div>
   );

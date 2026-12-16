@@ -46,6 +46,7 @@ O CI (`.github/workflows/ci.yml`) roda lint → typecheck → test → build →
 - Todo texto de UI em pt-BR. Nomes de recursos ficam em inglês (hooks, subagents, plan mode…).
 - Cores: `accent-600` (#B4532F) e mais escuras para texto e botões, que passam no contraste AA. `accent-500` (#D97757) só como detalhe decorativo. Verde e vermelho sempre acompanhados de ícone e texto. Nenhum logotipo ou marca da Anthropic.
 - Animações só com `motion-safe:`. O nickname é sempre renderizado como texto.
+- Visual: o elemento de destaque é a letra do atalho (V / F), nos botões de resposta e na classe `.glyph-key`. Fora dele, nada de rótulos em caixa alta acima de títulos nem separadores "·". Listas com divisórias usam `cardShell` (sem padding); blocos simples usam `card`. Não sobrescreva o padding de `card` com `p-0`.
 - Nos testes, o texto "Pergunta n de N" aparece duas vezes (na barra e na região `aria-live`). Use `/^Pergunta \d+ de \d+$/`. Seletores por nome precisam de `exact: true` quando o texto pode aparecer dentro de alguma pergunta (ex.: "Revisão").
 
 ## Banco de perguntas (`src/data/questions.json`)
