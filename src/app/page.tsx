@@ -1,11 +1,13 @@
 import { HomeClient } from "@/components/HomeClient";
+import { Logo } from "@/components/Logo";
 import { QUESTIONS_PER_GAME } from "@/lib/quiz";
 
 export default function HomePage() {
   return (
     <main>
       <header className="mb-10 max-w-[34rem]">
-        <h1 className="text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-[2.75rem]">
+        <Logo />
+        <h1 className="mt-8 text-[2rem] leading-[1.1] font-extrabold tracking-tight text-balance sm:text-[2.75rem]">
           Quanto você sabe de Claude Code?
         </h1>
         <p className="mt-4 text-lg leading-relaxed text-muted">
