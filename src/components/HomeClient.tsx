@@ -48,7 +48,7 @@ export function HomeClient() {
         <div className="mt-4">
           <button
             type="button"
-            className={`${buttonGhost} text-sm`}
+            className={`${buttonGhost} -ml-5 text-sm`}
             onClick={() => setConfirmClear(true)}
           >
             Limpar histórico

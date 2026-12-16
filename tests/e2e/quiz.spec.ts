@@ -9,7 +9,9 @@ test.describe("partida", () => {
       const { total, wrong } = await playGame(page, (i) => (i % 2 ? "Falso" : "Verdadeiro"));
       const score = total - wrong;
       await expect(
-        page.getByText(`${score}/${total} (${Math.round((score / total) * 100)}%)`),
+        page.getByText(`${score}/${total} (${Math.round((score / total) * 100)}%)`, {
+          exact: true,
+        }),
       ).toBeVisible();
       await expect(page.getByRole("heading", { name: "Revisão", exact: true })).toBeVisible();
       await expect(

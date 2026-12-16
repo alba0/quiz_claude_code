@@ -20,13 +20,16 @@ export function ScoreSummary({ outcome, marks, isNewRecord }: ScoreSummaryProps)
   const upNext = score === total ? nextLevel(level) : null;
   return (
     <section className={card} aria-labelledby="score-heading">
-      <h1 id="score-heading" className="text-base font-bold text-accent-700">
-        Resultado do nível {LEVEL_META[level].name}
-      </h1>
-      <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">
+      {/* A nota é o título; o nível vem logo depois, como complemento da frase. */}
+      <h1 id="score-heading">
         <span className="sr-only">Sua nota: </span>
-        {formatScore(score, total)}
-      </p>
+        <span className="block text-5xl font-extrabold tracking-tight tabular-nums">
+          {formatScore(score, total)}
+        </span>
+        <span className="mt-1 block text-lg font-semibold text-muted">
+          no nível {LEVEL_META[level].name}
+        </span>
+      </h1>
 
       {/* A nota em sequência: cada marca leva à pergunta correspondente na revisão. */}
       <ol
