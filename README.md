@@ -43,3 +43,4 @@ Os temas válidos de cada nível estão em [`src/lib/levels.ts`](src/lib/levels.
 ## Deploy
 
 O `npm run build` gera um site estático em `out/`, que pode ser publicado em qualquer host estático, como Vercel ou Netlify. Defina `NEXT_PUBLIC_SITE_URL` com a URL pública para que a imagem Open Graph use o endereço certo.
+# quiz_claude_code
