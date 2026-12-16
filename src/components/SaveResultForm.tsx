@@ -1,12 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type FormEvent } from "react";
 import type { GameOutcome } from "@/lib/quiz";
+import { isRankingEnabled, submitScore } from "@/lib/ranking";
 import { NicknameSchema } from "@/lib/schema";
 import { saveResult } from "@/lib/storage";
 import { useStoredData } from "@/lib/useStoredData";
 import { AlertIcon, CheckIcon } from "./icons";
-import { buttonPrimary } from "./ui";
+import { buttonPrimary, textLink } from "./ui";
 
 interface SaveResultFormProps {
   outcome: GameOutcome;
@@ -23,6 +25,13 @@ export function SaveResultForm({ outcome, savedResultId, onSaved }: SaveResultFo
   const inputId = useId();
   const errorId = useId();
   const saved = savedResultId !== null;
+  const rankingEnabled = isRankingEnabled();
+  const checkboxId = useId();
+  // Opt-in: o nickname só vai para o ranking público se a pessoa marcar.
+  const [publish, setPublish] = useState(false);
+  const [publishStatus, setPublishStatus] = useState<"idle" | "sending" | "done" | "failed">(
+    "idle",
+  );
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -35,6 +44,10 @@ export function SaveResultForm({ outcome, savedResultId, onSaved }: SaveResultFo
     setError(null);
     setTyped(parsed.data);
     onSaved(saveResult(parsed.data, outcome).id);
+    if (rankingEnabled && publish) {
+      setPublishStatus("sending");
+      void submitScore(parsed.data, outcome).then((ok) => setPublishStatus(ok ? "done" : "failed"));
+    }
   };
 
   return (
@@ -68,6 +81,21 @@ export function SaveResultForm({ outcome, savedResultId, onSaved }: SaveResultFo
           Salvar resultado
         </button>
       </div>
+      {rankingEnabled && (
+        <div className="flex items-center gap-2">
+          <input
+            id={checkboxId}
+            type="checkbox"
+            checked={publish}
+            onChange={(e) => setPublish(e.target.checked)}
+            disabled={saved}
+            className="size-5 accent-accent-600"
+          />
+          <label htmlFor={checkboxId} className="text-sm">
+            Publicar no ranking global (o nickname fica público)
+          </label>
+        </div>
+      )}
       {error && (
         <p id={errorId} className="flex items-center gap-1.5 text-sm font-medium text-red-800">
           <AlertIcon className="size-4 shrink-0" />
@@ -78,6 +106,21 @@ export function SaveResultForm({ outcome, savedResultId, onSaved }: SaveResultFo
         {saved && (
           <span className="inline-flex items-center gap-1.5 font-semibold text-green-800">
             <CheckIcon /> Resultado salvo!
+          </span>
+        )}
+        {publishStatus === "sending" && <span className="ml-2 text-muted">Publicando…</span>}
+        {publishStatus === "done" && (
+          <span className="ml-2 inline-flex items-center gap-1.5 font-semibold text-green-800">
+            <CheckIcon /> Publicado no ranking global.{" "}
+            <Link href="/ranking/" className={textLink}>
+              Ver ranking
+            </Link>
+          </span>
+        )}
+        {publishStatus === "failed" && (
+          <span className="mt-1 flex items-center gap-1.5 font-medium text-red-800">
+            <AlertIcon className="size-4 shrink-0" />
+            Não foi possível publicar no ranking. O resultado ficou salvo neste navegador.
           </span>
         )}
       </p>

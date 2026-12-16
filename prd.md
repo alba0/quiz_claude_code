@@ -30,7 +30,8 @@ O foco é **aprendizado**: cada pergunta é uma pequena lição. Errar deve ensi
 
 ### Fora de escopo (MVP)
 - Login / contas de usuário.
-- Ranking global ou qualquer backend/banco de dados.
+- Backend próprio (servidor, Route Handlers). O ranking global usa o Supabase direto do navegador (ver §11.2).
+- Moderação de nicknames do ranking.
 - Certificados.
 - Cronômetro / limite de tempo.
 - Outros idiomas além do pt-BR.
@@ -108,6 +109,7 @@ A dificuldade acompanha a profundidade técnica do tema (**progressão por tema*
      - Campo de texto "Seu nickname" pré-preenchido com o último nickname usado (se houver) + botão "Salvar resultado".
      - Ao salvar, mostra confirmação ("Resultado salvo!") e o campo/botão ficam desabilitados (cada partida só pode ser salva uma vez).
      - Salvar é opcional: o usuário pode sair sem salvar. A melhor nota do nível é atualizada independentemente de salvar (ver regras de negócio).
+     - Caixa "Publicar no ranking global (o nickname fica público)", **desmarcada por padrão** e exibida só quando o ranking está configurado. Se marcada, a nota é enviada ao ranking junto com o salvamento local; falha no envio mostra aviso, mas o resultado continua salvo no navegador.
    - Ações: "Jogar novamente (mesmo nível)", "Escolher outro nível".
 
 ### 6.2 Estilo visual
@@ -139,6 +141,7 @@ A dificuldade acompanha a profundidade técnica do tema (**progressão por tema*
 | RF-13 | Confirmação ao sair no meio da partida | Should |
 | RF-14 | Suporte completo a teclado: `V`/`←` = Verdadeiro, `F`/`→` = Falso, `Enter` para avançar no resultado | Should |
 | RF-15 | Página 404 amigável | Could |
+| RF-19 | Ranking global em `/ranking/`: as 10 melhores notas de cada nível, uma por nickname (a melhor), empate desfeito por quem chegou primeiro; publicação opt-in ao salvar o resultado; link na Home | Should |
 
 ## 8. Regras de negócio
 
@@ -227,7 +230,7 @@ O schema deve ser validado com **Zod** em teste automatizado (ver seção 11).
 - **Acessibilidade**: WCAG 2.1 AA. Navegação completa por teclado, foco visível, `aria-live` para anunciar troca de pergunta, contraste adequado, botões com rótulos claros, `lang="pt-BR"`.
 - **Responsividade**: funcional de 320px até desktop.
 - **SEO / compartilhamento**: `metadata` do Next.js com título, descrição e imagem Open Graph estática.
-- **Privacidade**: nenhum dado pessoal coletado; apenas `localStorage` no navegador do usuário.
+- **Privacidade**: nenhum dado pessoal coletado. Recordes e resultados ficam no `localStorage`; só vão para o ranking global (Supabase) o nickname, o nível, a nota e a data, e apenas quando a pessoa marca a opção de publicar.
 - **Compatibilidade**: últimas 2 versões de Chrome, Safari, Firefox e Edge; iOS Safari e Chrome Android.
 - **Aviso legal**: deixar claro que é um projeto da comunidade, não oficial, sem uso de logotipos da Anthropic.
 
@@ -248,8 +251,9 @@ O schema deve ser validado com **Zod** em teste automatizado (ver seção 11).
 | Hospedagem | **Vercel** (Netlify compatível) |
 
 ### 11.2 Decisões
-- **Sem backend no MVP**: o banco de perguntas é um JSON importado no build. Toda a lógica roda no cliente.
-- Configurar `output: 'export'` (export estático) para que o deploy funcione igual em Vercel ou Netlify. Se no futuro houver ranking, remover o export estático e adicionar Route Handlers.
+- **Sem backend próprio**: o banco de perguntas é um JSON importado no build. Toda a lógica roda no cliente.
+- Configurar `output: 'export'` (export estático) para que o deploy funcione igual em Vercel ou Netlify.
+- **Ranking global com Supabase**, acessado direto do navegador com a chave `anon` (`NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`, embutidas no build), mantendo o export estático. A segurança fica no banco (`supabase/migrations/`): RLS com leitura e inserção públicas, sem update/delete; o cliente só escolhe `nickname`, `level`, `score` e `total` (CHECKs de formato, `score ≤ total`, `total = 10`); o mesmo nickname só envia uma nota por nível a cada 30 s. A view `leaderboard` guarda a melhor nota por nickname e nível. Sem as variáveis, o ranking some da interface e o resto do app funciona igual. Limitação conhecida: sem backend, a nota não é validada no servidor, então é possível enviar notas falsas pela API.
 - As páginas de partida/resultado são Client Components (estado interativo); a Home pode ser Server Component com um pequeno Client Component para ler o `localStorage`.
 - **Estado da partida**: `useReducer` em um `QuizProvider` (React Context) — sem bibliotecas de estado externas.
 - **Persistência**: módulo `lib/storage.ts` com funções tipadas e tolerantes a erro (ex.: `localStorage` indisponível em modo privado → não quebrar o app). Chave versionada: `cc-quiz:v1`.
@@ -262,6 +266,7 @@ O schema deve ser validado com **Zod** em teste automatizado (ver seção 11).
 | `/` | Home com seleção de nível |
 | `/quiz/[level]` | Partida (`level` ∈ beginner, intermediate, advanced; usar `generateStaticParams`) |
 | `/quiz/[level]/resultado` | Resultado e revisão (se acessado sem partida finalizada, redirecionar para `/`) |
+| `/ranking` | Ranking global por nível (RF-19) |
 
 ### 11.4 Estrutura de pastas sugerida
 
@@ -364,7 +369,7 @@ interface StoredData {                // localStorage 'cc-quiz:v1'
 | **MVP (v1.0)** | Tudo descrito nas seções 6–11 com prioridade Must/Should; 90 perguntas verificadas |
 | v1.1 | Compartilhar resultado (texto/imagem para LinkedIn/X, incluindo o nickname), analytics |
 | v1.2 | Modo "Revisar erros" (rejogar só perguntas erradas), banco ampliado para 150 perguntas |
-| v2.0 | Versão em inglês (i18n), ranking global com backend (reaproveitando o nickname e o formato `SavedResult`, com moderação de nicknames), modo cronometrado |
+| v2.0 | Versão em inglês (i18n), moderação de nicknames e validação das notas no servidor para o ranking global, modo cronometrado |
 
 ## 14. Critérios de aceite do MVP
 

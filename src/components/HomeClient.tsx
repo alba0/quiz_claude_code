@@ -1,13 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { LEVEL_META, LEVELS } from "@/lib/levels";
+import { isRankingEnabled } from "@/lib/ranking";
 import { clearHistory, getLevelStats, hasHistory, HOME_RESULTS_LIMIT } from "@/lib/storage";
 import { useStoredData } from "@/lib/useStoredData";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { LevelCard } from "./LevelCard";
 import { SavedResultsList } from "./SavedResultsList";
-import { buttonGhost, cardShell } from "./ui";
+import { buttonGhost, cardShell, textLink } from "./ui";
 
 export function HomeClient() {
   const data = useStoredData();
@@ -33,6 +35,13 @@ export function HomeClient() {
             />
           ))}
         </ol>
+        {isRankingEnabled() && (
+          <p className="mt-4">
+            <Link href="/ranking/" className={textLink}>
+              Ver o ranking global
+            </Link>
+          </p>
+        )}
       </section>
 
       {results.length > 0 && (
